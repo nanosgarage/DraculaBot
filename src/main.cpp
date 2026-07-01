@@ -35,7 +35,7 @@ int main() {
     bool is_busy = false;
     bot.on_log(dpp::utility::cout_logger());
 
-    bot.on_message_create([&bot, &is_busy, &busyMessages](const dpp::message_create_t & event) {
+    bot.on_message_create([&bot, &is_busy, &busyMessages, ollama_url, ollama_model](const dpp::message_create_t & event) {
       if(event.msg.author.is_bot()) return;
       std::string msg = event.msg.content;
       std::cout << "User message: " << msg << "|| Is busy: " << is_busy <<std::endl; 
