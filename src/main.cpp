@@ -11,10 +11,27 @@ struct DraculaPrompt{
   std::string fullQuery() {return "System: " + prompt + "\n User: " + userInput;}
     };
 
+// Read an environment variable, falling back to a default if it is unset/empty.
+static std::string env_or(const char* name, const std::string& fallback) {
+  const char* value = std::getenv(name);
+  return (value && *value) ? std::string(value) : fallback;
+}
+
 int main() {
   srand(time(0));
+
+  const char* token = std::getenv("DISCORD_TOKEN");
+  if (!token || !*token) {
+    std::cerr << "DISCORD_TOKEN is not set. Export it or provide it via a .env file." << std::endl;
+    return 1;
+  }
+
+  // Base URL of the Ollama server (e.g. http://ollama:11434 inside docker compose).
+  const std::string ollama_url = env_or("OLLAMA_URL", "http://127.0.0.1:11434") + "/api/generate";
+  const std::string ollama_model = env_or("OLLAMA_MODEL", "qwen3:8b");
+
   std::vector<std::string> busyMessages = {"Give me a fucking minute holy shit.", "Ive been in a deep slumber and am warming up my fingers", "I am working on a blood suckingly bloody response.", "Type again Ill kill you mother fucker.", " ooo waaa oo his responses when hes busy don't sound like Dracula get over it fucking moron."};
-    dpp::cluster bot("MTQ3NDE1Mjg5MDYzMjI0MTIyMg.G9PGam.pqWSvFdl-YdpvB6Mc6KAdnsg-ylRAbQ5OB3dMg", dpp::i_default_intents | dpp::i_message_content);
+    dpp::cluster bot(token, dpp::i_default_intents | dpp::i_message_content);
     bool is_busy = false;
     bot.on_log(dpp::utility::cout_logger());
 
@@ -34,12 +51,12 @@ int main() {
         dp.userInput = msg;
 	is_busy = true;
         nlohmann::json req_body = {
-	  {"model", "qwen3:8b"},
+	  {"model", ollama_model},
 	  {"prompt", dp.fullQuery()},
 	  {"stream", false}
 	};
-	
-        bot.request("http://127.0.0.1:11434/api/generate", dpp::m_post, [&is_busy, event](const dpp::http_request_completion_t& response) {
+
+        bot.request(ollama_url, dpp::m_post, [&is_busy, event](const dpp::http_request_completion_t& response) {
 	  if (response.status != 200 || response.body.empty()) {
 	    event.reply("Error: Ollama sent an empty response or the server is down.");
 	    is_busy = false;

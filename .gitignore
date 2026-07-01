@@ -1,0 +1,10 @@
+# Secrets / local config
+.env
+
+# Build output
+build/
+cmake-build-*/
+
+# Editor / OS
+.cache/
+.DS_Store

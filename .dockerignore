@@ -1,0 +1,11 @@
+.git
+.gitignore
+.vscode
+.env
+.env.example
+build/
+cmake-build-*/
+README.md
+Makefile
+docker-compose.yml
+Dockerfile
