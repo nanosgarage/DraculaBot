@@ -3,8 +3,7 @@
 # Config comes from the .env file (see .env.example). Copy it first:
 #   cp .env.example .env  &&  edit .env
 
-COMPOSE       ?= docker compose
-OLLAMA_MODEL  ?= $(shell . ./.env 2>/dev/null; echo $${OLLAMA_MODEL:-qwen3:8b})
+COMPOSE ?= docker compose
 
 .DEFAULT_GOAL := help
 
@@ -18,18 +17,15 @@ build: ## Build the bot image
 	$(COMPOSE) build
 
 .PHONY: up
-up: ## Start ollama + bot in the background
+up: ## Start the bot in the background
 	$(COMPOSE) up -d
 
 .PHONY: run
-run: up pull-model ## Start the stack and ensure the model is pulled
-
-.PHONY: pull-model
-pull-model: ## Pull the Ollama model into the running ollama service
-	$(COMPOSE) exec ollama ollama pull $(OLLAMA_MODEL)
+run: ## Build and start the bot
+	$(COMPOSE) up -d --build
 
 .PHONY: down
-down: ## Stop and remove the containers
+down: ## Stop and remove the container
 	$(COMPOSE) down
 
 .PHONY: logs
@@ -37,13 +33,9 @@ logs: ## Follow the bot logs
 	$(COMPOSE) logs -f bot
 
 .PHONY: restart
-restart: ## Restart the bot service
+restart: ## Restart the bot
 	$(COMPOSE) restart bot
 
 .PHONY: ps
 ps: ## Show container status
 	$(COMPOSE) ps
-
-.PHONY: clean
-clean: ## Stop everything and remove the ollama data volume
-	$(COMPOSE) down -v

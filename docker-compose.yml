@@ -1,40 +1,15 @@
 services:
-  ollama:
-    image: ollama/ollama:latest
-    container_name: dracula-ollama
-    restart: unless-stopped
-    volumes:
-      - ollama-data:/root/.ollama
-    # Expose only if you want to reach Ollama from the host too.
-    # ports:
-    #   - "11434:11434"
-    healthcheck:
-      test: ["CMD", "ollama", "list"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-    # Uncomment to give Ollama access to an NVIDIA GPU.
-    # deploy:
-    #   resources:
-    #     reservations:
-    #       devices:
-    #         - driver: nvidia
-    #           count: all
-    #           capabilities: [gpu]
-
   bot:
     build:
       context: .
       dockerfile: Dockerfile
     container_name: dracula-bot
     restart: unless-stopped
-    depends_on:
-      ollama:
-        condition: service_healthy
     environment:
       DISCORD_TOKEN: ${DISCORD_TOKEN:?set DISCORD_TOKEN in your .env}
-      OLLAMA_URL: ${OLLAMA_URL:-http://ollama:11434}
+      OLLAMA_URL: ${OLLAMA_URL:?set OLLAMA_URL in your .env}
       OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen3:8b}
-
-volumes:
-  ollama-data:
+    # Lets the container reach an Ollama running on the host via
+    # OLLAMA_URL=http://host.docker.internal:11434
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
