@@ -3,7 +3,7 @@
 #include <dpp/nlohmann/json.hpp>
 #include <cstdlib>
 #include <vector>
-#include <ctime>
+#include <errorHandling.h>
 
 struct DraculaPrompt{
   std::string prompt = "You are Dracula, you never use emojis and under no circumstances do you ever ask a question";
@@ -56,11 +56,12 @@ int main() {
 	  {"stream", false}
 	};
 
-        bot.request(ollama_url, dpp::m_post, [&is_busy, event](const dpp::http_request_completion_t& response) {
+    bot.request(ollama_url, dpp::m_post, [&is_busy, event](const dpp::http_request_completion_t& response) {
 	  if (response.status != 200 || response.body.empty()) {
-	    event.reply("Error: Ollama sent an empty response or the server is down.");
-	    is_busy = false;
-		return;
+      dpp::message msg = ErrorHandling::logOllamaError(response);
+      event.reply(msg);
+      is_busy = false;
+		  return;
 	  }
 	  
 	  try {
