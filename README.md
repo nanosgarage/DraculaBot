@@ -15,3 +15,20 @@ Then open `.env` and set:
 
 Docker reads `.env` automatically when you start the bot. If you change it, run
 `make restart` to apply the changes.
+
+Building
+1. Requires CMake and DPP, install both before building.
+
+Arch
+`pacman -S cmake`
+Install dpp via the AUR.
+e.g. `yay -S dpp`
+
+2. Clone repo
+`git clone github.com/SDreadnoug2/DraculaBot`
+`cd DraculaBot`
+
+3. Build via cmake
+`cmake -S ./ ./build`
+`cmake --build ./build`
+
