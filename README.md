@@ -24,7 +24,7 @@ Docker reads `.env` automatically when you start the bot. If you change it, run
     git clone github.com/SDreadnoug2/DraculaBot
     cd DraculaBot
 ```
-4. Build via cmake
+3. Build via cmake
 ```
     cmake -S ./ ./build
     cmake --build ./build
