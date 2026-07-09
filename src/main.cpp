@@ -53,7 +53,8 @@ int main() {
         nlohmann::json req_body = {
 	  {"model", ollama_model},
 	  {"prompt", dp.fullQuery()},
-	  {"stream", false}
+	  {"stream", false},
+	  {"think", false}
 	};
 
     bot.request(ollama_url, dpp::m_post, [&is_busy, event](const dpp::http_request_completion_t& response) {
