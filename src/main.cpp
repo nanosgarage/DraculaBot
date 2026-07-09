@@ -65,7 +65,7 @@ int main() {
         {"think", false}
       };
 
-      bot.request(ollama_url, dpp::m_post, [&is_busy, &history, event, userMsg = msg](const dpp::http_request_completion_t& response) {
+      bot.request(ollama_url, dpp::m_post, [&is_busy, &history, event, userMsg = msg, username = event.msg.author.username](const dpp::http_request_completion_t& response) {
         if (response.status != 200 || response.body.empty()) {
           dpp::message errMsg = ErrorHandling::logOllamaError(response);
           event.reply(errMsg);
@@ -79,7 +79,7 @@ int main() {
             std::string reply = result["response"].get<std::string>();
             event.reply(reply);
 
-            history.push_back({"User", userMsg});
+            history.push_back({username, userMsg});
             history.push_back({"Dracula", reply});
             while (history.size() > messageMemory)
               history.pop_front();
