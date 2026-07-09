@@ -20,7 +20,7 @@ namespace ErrorHandling {
         std::filesystem::path pathToError = errorDir/buffer;
         std::ofstream newErrorFile;
         newErrorFile.open(pathToError.string());
-        newErrorFile << "ERROR CODE: \n" << response.error << "RESPONSE BODY: \n" << response.body << "\n";
+        newErrorFile << "HTTP STATUS: \n" << response.status << "\nERROR CODE: \n" << response.error << "\nRESPONSE BODY: \n" << response.body << "\n";
         newErrorFile.close();
 
         dpp::message msg("Error: Ollama sent an empty response or the server is down. See attached error for more info ");
