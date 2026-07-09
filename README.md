@@ -25,10 +25,10 @@ Install dpp via the AUR.
 e.g. `yay -S dpp`
 
 2. Clone repo
-git clone github.com/SDreadnoug2/DraculaBot
-cd DraculaBot
+`git clone github.com/SDreadnoug2/DraculaBot`
+`cd DraculaBot`
 
 3. Build via cmake
-cmake -S ./ ./build
-cmake --build ./build
+`cmake -S ./ ./build`
+`cmake --build ./build`
 
