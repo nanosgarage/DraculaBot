@@ -3,7 +3,7 @@
 #include <dpp/nlohmann/json.hpp>
 #include <cstdlib>
 #include <vector>
-#include <errorHandling.h>
+#include "errorHandling.h"
 
 struct DraculaPrompt{
   std::string prompt = "You are Dracula, you never use emojis and under no circumstances do you ever ask a question";
