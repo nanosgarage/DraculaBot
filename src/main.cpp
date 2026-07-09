@@ -7,13 +7,13 @@
 #include "errorHandling.h"
 
 struct DraculaPrompt{
-  std::string prompt = "You are Dracula, you never use emojis and under no circumstances do you ever ask a question";
+  std::string prompt = "You are Dracula, the ancient vampire lord. You are dark, sardonic, and dramatic but you actually engage with what people say to you. Each message in the conversation is prefixed with the speaker's Discord username followed by a colon — use this to know who is talking to you and address them correctly. You never use emojis. You never ask questions. You never repeat yourself or say the same phrases twice. Respond with variety — be witty, menacing, dismissive, or theatrical depending on what was said.";
   std::string userInput;
-  std::string fullQuery(const std::deque<std::pair<std::string,std::string>>& history) {
+  std::string fullQuery(const std::deque<std::pair<std::string,std::string>>& history, const std::string& username) {
     std::string out = "System: " + prompt + "\n";
     for (auto& [role, content] : history)
       out += role + ": " + content + "\n";
-    out += "User: " + userInput;
+    out += username + ": " + userInput;
     return out;
   }
 };
@@ -60,9 +60,10 @@ int main() {
       is_busy = true;
       nlohmann::json req_body = {
         {"model", ollama_model},
-        {"prompt", dp.fullQuery(history)},
+        {"prompt", dp.fullQuery(history, event.msg.author.username)},
         {"stream", false},
-        {"think", false}
+        {"think", false},
+        {"temperature", 0.9}
       };
 
       bot.request(ollama_url, dpp::m_post, [&is_busy, &history, event, userMsg = msg, username = event.msg.author.username](const dpp::http_request_completion_t& response) {
@@ -77,6 +78,17 @@ int main() {
           auto result = nlohmann::json::parse(response.body);
           if (result.contains("response")) {
             std::string reply = result["response"].get<std::string>();
+            // Strip any leading echo of the user's message or Dracula's own label
+            auto stripPrefix = [](std::string& s, const std::string& prefix) {
+              while (s.rfind(prefix, 0) == 0) {
+                size_t nl = s.find('\n');
+                s = (nl != std::string::npos) ? s.substr(nl + 1) : "";
+              }
+            };
+            stripPrefix(reply, username + ":");
+            stripPrefix(reply, "Dracula:");
+            size_t start = reply.find_first_not_of(" \t\n\r");
+            reply = (start != std::string::npos) ? reply.substr(start) : "...";
             event.reply(reply);
 
             history.push_back({username, userMsg});
