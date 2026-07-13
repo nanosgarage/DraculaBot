@@ -65,7 +65,9 @@ int main() {
         {"think", false},
         {"temperature", 0.9}
       };
-
+      //Send "is typing notification" via discord api.
+      bot.channel_typing(event.msg.channel_id);
+      
       bot.request(ollama_url, dpp::m_post, [&is_busy, &history, event, userMsg = msg, username = event.msg.author.username](const dpp::http_request_completion_t& response) {
         if (response.status != 200 || response.body.empty()) {
           dpp::message errMsg = ErrorHandling::logOllamaError(response);
