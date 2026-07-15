@@ -2,8 +2,7 @@
 
 namespace ErrorHandling {
     dpp::message logOllamaError(const dpp::http_request_completion_t& response){
-        std::filesystem::path activeDir = std::filesystem::current_path();
-        std::filesystem::path errorDir = activeDir/"Errors";
+        std::filesystem::path errorDir = std::filesystem::temp_directory_path()/"dracula-errors";
         if(!std::filesystem::is_directory(errorDir)){
             std::filesystem::create_directory(errorDir);
         }
