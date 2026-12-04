@@ -6,9 +6,12 @@ services:
     container_name: dracula-bot
     restart: unless-stopped
     environment:
-      DISCORD_TOKEN: ${DISCORD_TOKEN:?set DISCORD_TOKEN in your .env}
-      OLLAMA_URL: ${OLLAMA_URL:?set OLLAMA_URL in your .env}
-      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen3:8b}
+      DISCORD_TOKEN: ${DISCORD_TOKEN:-}
+      OLLAMA_URL: ${OLLAMA_URL:-192.168.1.180:11434}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-openhermes}
+      OPENCODE_API_KEY: ${OPENCODE_API_KEY:-}
+      OPENCODE_SESSION: ${OPENCODE_SESSION:-dracula-bot}
+      DRACULA_ACTIVE_SECONDS: ${DRACULA_ACTIVE_SECONDS:-300}
     # Lets the container reach an Ollama running on the host via
     # OLLAMA_URL=http://host.docker.internal:11434
     extra_hosts:
