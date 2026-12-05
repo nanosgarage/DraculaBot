@@ -9,3 +9,6 @@ CMakeFiles/
 .DS_Store
 .vscode
 CMakeCache.txt
+
+*.bak-*
+*.bak
